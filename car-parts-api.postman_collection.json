@@ -1,0 +1,983 @@
+{
+  "info": {
+    "name": "Car parts API (CRUD, flat)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Flat URLs only. Creates test data top-down (parent id in the body), reads/updates it, then deletes it bottom-up. Run the whole collection in order."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Manufacturer",
+      "item": [
+        {
+          "name": "POST Manufacturer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestMaker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Manufacturer).to.exist);",
+                  "pm.collectionVariables.set(\"mId\", b.id_Manufacturer);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Manufacturer list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers?name=PostmanTestMaker&limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
+                  "pm.test(\"contains the created item\", () => {",
+                  "  const id = String(pm.collectionVariables.get(\"mId\"));",
+                  "  pm.expect(body.items.map((i) => String(i.id_Manufacturer))).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Manufacturer one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String(b.id_Manufacturer)).to.eql(String(pm.collectionVariables.get(\"mId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Manufacturer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestMaker2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name updated\", () => pm.expect(pm.response.json().name).to.eql(\"PostmanTestMaker2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Manufacturer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestMaker3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name updated\", () => pm.expect(pm.response.json().name).to.eql(\"PostmanTestMaker3\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Manufacturer non-existent: 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/999999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nope\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Model",
+      "item": [
+        {
+          "name": "POST Model",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/models",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"PostmanTestModel\",\n  \"fk_Manufacturer\": {{mId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Model).to.exist);",
+                  "pm.collectionVariables.set(\"mdId\", b.id_Model);",
+                  "pm.test(\"parent was set from the body\", () =>",
+                  "  pm.expect(String(b.id_Manufacturer)).to.eql(String(pm.collectionVariables.get(\"mId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Model list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/models?name=PostmanTestModel&limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
+                  "pm.test(\"contains the created item\", () => {",
+                  "  const id = String(pm.collectionVariables.get(\"mdId\"));",
+                  "  pm.expect(body.items.map((i) => String(i.id_Model))).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Model one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/models/{{mdId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String(b.id_Model)).to.eql(String(pm.collectionVariables.get(\"mdId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Model",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/models/{{mdId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"PostmanTestModel2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"model_name updated\", () => pm.expect(pm.response.json().model_name).to.eql(\"PostmanTestModel2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Model",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/models/{{mdId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"PostmanTestModel3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"model_name updated\", () => pm.expect(pm.response.json().model_name).to.eql(\"PostmanTestModel3\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Model without parent: 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/models",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"NoParent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"has error message\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Generation",
+      "item": [
+        {
+          "name": "POST Generation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/generations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"generation_name\": \"PostmanTestGen\",\n  \"code\": \"PT1\",\n  \"year_from\": 2000,\n  \"year_to\": 2005,\n  \"fk_Model\": {{mdId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Generation).to.exist);",
+                  "pm.collectionVariables.set(\"gId\", b.id_Generation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Generation list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/generations?name=PostmanTestGen&limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
+                  "pm.test(\"contains the created item\", () => {",
+                  "  const id = String(pm.collectionVariables.get(\"gId\"));",
+                  "  pm.expect(body.items.map((i) => String(i.id_Generation))).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Generation one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/generations/{{gId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String(b.id_Generation)).to.eql(String(pm.collectionVariables.get(\"gId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Generation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/generations/{{gId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"generation_name\": \"PostmanTestGen2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"generation_name updated\", () => pm.expect(pm.response.json().generation_name).to.eql(\"PostmanTestGen2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Generation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/generations/{{gId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"generation_name\": \"PostmanTestGen3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"generation_name updated\", () => pm.expect(pm.response.json().generation_name).to.eql(\"PostmanTestGen3\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Car",
+      "item": [
+        {
+          "name": "POST Car",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cars",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modification_name\": \"PostmanTestCar\",\n  \"power_kw\": 100,\n  \"displacement_cc\": 1900,\n  \"fuel\": \"Diesel\",\n  \"transmission\": \"manual\",\n  \"description\": \"test\",\n  \"car_year\": 2003,\n  \"fk_Generation\": {{gId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect((b.id_Car ?? b.id)).to.exist);",
+                  "pm.collectionVariables.set(\"cId\", (b.id_Car ?? b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Car list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/cars?name=PostmanTestCar&limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
+                  "pm.test(\"contains the created item\", () => {",
+                  "  const id = String(pm.collectionVariables.get(\"cId\"));",
+                  "  pm.expect(body.items.map((i) => String((i.id_Car ?? i.id)))).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Car one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/cars/{{cId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String((b.id_Car ?? b.id))).to.eql(String(pm.collectionVariables.get(\"cId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Car",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cars/{{cId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modification_name\": \"PostmanTestCar2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"modification_name updated\", () => pm.expect(pm.response.json().modification_name).to.eql(\"PostmanTestCar2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Car",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cars/{{cId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modification_name\": \"PostmanTestCar3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"modification_name updated\", () => pm.expect(pm.response.json().modification_name).to.eql(\"PostmanTestCar3\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Part",
+      "item": [
+        {
+          "name": "POST Part",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/parts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestPart\",\n  \"price\": 12.5,\n  \"OE_code\": \"PT-001\",\n  \"part_status\": \"available\",\n  \"description\": \"test\",\n  \"fk_Car\": {{cId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect((b.id_Part ?? b.id)).to.exist);",
+                  "pm.collectionVariables.set(\"pId\", (b.id_Part ?? b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Part list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/parts?name=PostmanTestPart&limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
+                  "pm.test(\"contains the created item\", () => {",
+                  "  const id = String(pm.collectionVariables.get(\"pId\"));",
+                  "  pm.expect(body.items.map((i) => String((i.id_Part ?? i.id)))).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Part one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/parts/{{pId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String((b.id_Part ?? b.id))).to.eql(String(pm.collectionVariables.get(\"pId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Part",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/parts/{{pId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestPart2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name updated\", () => pm.expect(pm.response.json().name).to.eql(\"PostmanTestPart2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Part",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/parts/{{pId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanTestPart3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name updated\", () => pm.expect(pm.response.json().name).to.eql(\"PostmanTestPart3\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Cleanup (DELETE, children first)",
+      "item": [
+        {
+          "name": "DELETE Part",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/parts/{{pId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Car",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/cars/{{cId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Generation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/generations/{{gId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Model",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/models/{{mdId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Manufacturer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET deleted Manufacturer: 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

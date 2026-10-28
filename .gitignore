@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contain DB credentials)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+
+# Build and coverage output
+dist/
+coverage/
