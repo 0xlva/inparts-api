@@ -1,0 +1,28 @@
+@base = http://localhost:3000/api
+
+### Register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Seller", "email": "seller@example.com", "password": "password123" }
+//{ "name": "Test", "email": "test@example.com", "password": "password123" }
+
+### Login (saves the token for the requests below)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "password123" }
+
+###
+@token = {{login.response.body.token}}
+
+### Create a manufacturer (needs admin)
+POST {{base}}/manufacturers
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "Audi" }
+
+### List manufacturers (public)
+GET {{base}}/manufacturers

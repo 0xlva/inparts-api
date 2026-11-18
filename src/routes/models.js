@@ -14,4 +14,5 @@ module.exports = resourceRouter({
   nameField: "model_name",
   serialize: serializeModel,
   writableFields: ["model_name"],
+  schema: { model_name: { type: "string", required: true } },
 });

@@ -2,6 +2,10 @@
 const express = require("express");
 const router = express.Router();
 const { checkChain } = require("../middleware/chainCheck");
+const { guardWrites } = require("../middleware/auth");
+
+router.use("/auth", require("./auth"));
+router.use(guardWrites);
 
 // Manufacturer
 router.use("/manufacturers", require("./manufacturers")); // base

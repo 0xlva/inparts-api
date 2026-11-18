@@ -22,4 +22,22 @@ module.exports = resourceRouter({
     "transmission",
     "car_year",
   ],
+  schema: {
+    modification_name: { type: "string", required: true },
+    power_kw: { type: "int", required: true, min: 1, max: 2000 },
+    displacement_cc: { type: "int", required: true, min: 1, max: 20000 },
+    fuel: { type: "enum", required: true, values: ["Diesel", "Petrol"] },
+    transmission: {
+      type: "enum",
+      required: true,
+      values: ["automatic", "manual"],
+    },
+    car_year: {
+      type: "int",
+      required: true,
+      min: 1886,
+      max: new Date().getFullYear() + 1,
+    },
+    description: { type: "string", maxLength: 65535 },
+  },
 });

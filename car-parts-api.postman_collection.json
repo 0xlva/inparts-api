@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Car parts API (CRUD, flat)",
+    "name": "Car parts API (CRUD, flat + nested)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Flat URLs only. Creates test data top-down (parent id in the body), reads/updates it, then deletes it bottom-up. Run the whole collection in order."
+    "description": "Creates test data top-down on flat URLs (parent id in the body), then creates and deletes a second chain on nested URLs (parent id from the path), then cleans up the flat chain. Run the whole collection in order."
   },
   "variable": [
     {
@@ -580,8 +580,8 @@
                 "exec": [
                   "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
                   "const b = pm.response.json();",
-                  "pm.test(\"returns the new id\", () => pm.expect((b.id_Car ?? b.id)).to.exist);",
-                  "pm.collectionVariables.set(\"cId\", (b.id_Car ?? b.id));"
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Car).to.exist);",
+                  "pm.collectionVariables.set(\"cId\", b.id_Car);"
                 ]
               }
             }
@@ -605,7 +605,7 @@
                   "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
                   "pm.test(\"contains the created item\", () => {",
                   "  const id = String(pm.collectionVariables.get(\"cId\"));",
-                  "  pm.expect(body.items.map((i) => String((i.id_Car ?? i.id)))).to.include(id);",
+                  "  pm.expect(body.items.map((i) => String(i.id_Car))).to.include(id);",
                   "});"
                 ]
               }
@@ -628,7 +628,7 @@
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
                   "pm.test(\"is the created item\", () =>",
-                  "  pm.expect(String((b.id_Car ?? b.id))).to.eql(String(pm.collectionVariables.get(\"cId\"))));"
+                  "  pm.expect(String(b.id_Car)).to.eql(String(pm.collectionVariables.get(\"cId\"))));"
                 ]
               }
             }
@@ -736,8 +736,8 @@
                 "exec": [
                   "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
                   "const b = pm.response.json();",
-                  "pm.test(\"returns the new id\", () => pm.expect((b.id_Part ?? b.id)).to.exist);",
-                  "pm.collectionVariables.set(\"pId\", (b.id_Part ?? b.id));"
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Part).to.exist);",
+                  "pm.collectionVariables.set(\"pId\", b.id_Part);"
                 ]
               }
             }
@@ -761,7 +761,7 @@
                   "pm.test(\"has items array\", () => pm.expect(body.items).to.be.an(\"array\"));",
                   "pm.test(\"contains the created item\", () => {",
                   "  const id = String(pm.collectionVariables.get(\"pId\"));",
-                  "  pm.expect(body.items.map((i) => String((i.id_Part ?? i.id)))).to.include(id);",
+                  "  pm.expect(body.items.map((i) => String(i.id_Part))).to.include(id);",
                   "});"
                 ]
               }
@@ -784,7 +784,7 @@
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
                   "pm.test(\"is the created item\", () =>",
-                  "  pm.expect(String((b.id_Part ?? b.id))).to.eql(String(pm.collectionVariables.get(\"pId\"))));"
+                  "  pm.expect(String(b.id_Part)).to.eql(String(pm.collectionVariables.get(\"pId\"))));"
                 ]
               }
             }
@@ -861,7 +861,392 @@
       ]
     },
     {
-      "name": "6. Cleanup (DELETE, children first)",
+      "name": "6. Nested POST (parent id from the URL)",
+      "item": [
+        {
+          "name": "POST Model nested",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"PostmanNestedModel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Model).to.exist);",
+                  "pm.collectionVariables.set(\"nmdId\", b.id_Model);",
+                  "pm.test(\"Location is a nested URL\", () =>",
+                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/manufacturers/\"));",
+                  "pm.test(\"parent taken from the URL\", () =>",
+                  "  pm.expect(String(b.id_Manufacturer)).to.eql(String(pm.collectionVariables.get(\"mId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Generation nested",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"generation_name\": \"PostmanNestedGen\",\n  \"code\": \"NG1\",\n  \"year_from\": 2006,\n  \"year_to\": 2010\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Generation).to.exist);",
+                  "pm.collectionVariables.set(\"ngId\", b.id_Generation);",
+                  "pm.test(\"Location is a nested URL\", () =>",
+                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/manufacturers/\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Car nested",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modification_name\": \"PostmanNestedCar\",\n  \"power_kw\": 110,\n  \"displacement_cc\": 2000,\n  \"fuel\": \"Petrol\",\n  \"transmission\": \"automatic\",\n  \"description\": \"test\",\n  \"car_year\": 2008\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Car).to.exist);",
+                  "pm.collectionVariables.set(\"ncId\", b.id_Car);",
+                  "pm.test(\"Location is a nested URL\", () =>",
+                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/manufacturers/\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Part nested",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PostmanNestedPart\",\n  \"price\": 20,\n  \"OE_code\": \"NP-001\",\n  \"part_status\": \"available\",\n  \"description\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"returns the new id\", () => pm.expect(b.id_Part).to.exist);",
+                  "pm.collectionVariables.set(\"npId\", b.id_Part);",
+                  "pm.test(\"Location is a nested URL\", () =>",
+                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/manufacturers/\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Part nested",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts/{{npId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is the created item\", () =>",
+                  "  pm.expect(String(pm.response.json().id_Part)).to.eql(String(pm.collectionVariables.get(\"npId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Model nested under non-existent manufacturer: 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/999999999/models",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"Nope\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Part nested with invalid body: 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"price\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"has details\", () => pm.expect(pm.response.json().details).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Nested DELETE (children first)",
+      "item": [
+        {
+          "name": "DELETE Part nested with wrong id: 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Part nested",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts/{{npId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET deleted Part nested: 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}/parts/{{npId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Car nested",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}/cars/{{ncId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Generation nested",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}/generations/{{ngId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Model nested",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET deleted Model nested: 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/manufacturers/{{mId}}/models/{{nmdId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Cleanup flat (DELETE, children first)",
       "item": [
         {
           "name": "DELETE Part",

@@ -8,4 +8,5 @@ module.exports = resourceRouter({
   nameField: "name",
   writableFields: ["name"],
   serialize: serializeManufacturer,
+  schema: { name: { type: "string", required: true } },
 });

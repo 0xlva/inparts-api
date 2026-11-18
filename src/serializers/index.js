@@ -18,6 +18,7 @@ const serializeModel = (m, req) => ({
   id_Model: m.id_Model,
   model_name: m.model_name,
   added: m.added,
+  id_Manufacturer: m.fk_Manufacturer,
   _links: {
     self: { href: `${here(req)}/${m.id_Model}` },
     flat_collection: { href: urls.models(req) },
@@ -42,7 +43,7 @@ const serializeGeneration = (g, req) => ({
   year_to: g.year_to,
   _links: {
     self: { href: `${here(req)}/${g.id_Generation}` },
-    collection: { href: urls.generations(req) },
+    collection: { href: urls.generations(req, g.fk_Model) },
     parent: {
       flat: { href: urls.model(req) },
       ...(req.params.manufacturerId && {
@@ -75,7 +76,7 @@ const serializeCar = (c, req) => ({
     self: { href: urls.car(req, c.id_Car) },
     collection: { href: urls.cars(req) },
     parent: {
-      flat: { href: urls.parts(req) },
+      flat: { href: urls.parts(req, c.fk_Generation) },
       ...(req.params.manufacturerId && {
         nested: {
           href: `${urls.manufacturerModelGenerations(req, req.params.manufacturerId, req.params.modelId)}/${c.fk_Generation}`,
