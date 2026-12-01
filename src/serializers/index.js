@@ -45,7 +45,7 @@ const serializeGeneration = (g, req) => ({
     self: { href: `${here(req)}/${g.id_Generation}` },
     collection: { href: urls.generations(req, g.fk_Model) },
     parent: {
-      flat: { href: urls.model(req) },
+      flat: { href: urls.model(req, g.fk_Model) },
       ...(req.params.manufacturerId && {
         nested: {
           href: `${urls.manufacturerModels(req, req.params.manufacturerId)}/${g.fk_Model}`,

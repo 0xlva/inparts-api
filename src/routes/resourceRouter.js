@@ -7,14 +7,14 @@ const { validateBody } = require("../lib/validate");
 
 function resourceRouter({
   Child,
-  parent = null, // { model, param, fk, label }
-  nameField, // column used by ?name= filter
-  extraFilters = [], // extra exact-match query filters
-  writableFields = [], // fields accepted from the body
-  schema = {}, // validation rules, see lib/validate.js
-  crossValidate = null, // (body) => [{ field, message }] for multi-field rules
-  writeRoles = ["admin"], // roles allowed to POST / PUT / PATCH / DELETE
-  ownerField = null, // e.g. "fk_User": non-admins may only touch their own rows
+  parent = null,
+  nameField,
+  extraFilters = [],
+  writableFields = [],
+  schema = {},
+  crossValidate = null,
+  writeRoles = ["admin"],
+  ownerField = null,
   serialize,
 }) {
   const router = express.Router({ mergeParams: true });
@@ -32,13 +32,11 @@ function resourceRouter({
     return where;
   };
 
-  // role check: runs after the token has been verified (req.user is set)
   const canWrite = (req, res, next) =>
     writeRoles.includes(req.user?.role)
       ? next()
       : res.status(403).json({ error: "Forbidden" });
 
-  // admins may touch anything; other roles only rows they own
   const ownsItem = (req, item) =>
     !ownerField ||
     req.user.role === "admin" ||
@@ -47,9 +45,7 @@ function resourceRouter({
   const notOwner = (res) =>
     res.status(403).json({ error: "You can only modify your own listings" });
 
-  // validates req.body for POST; responds 400 with the same shape as errorHandler
   const validateCreate = (req, res, next) => {
-    // nested URL: the parent id comes from the path and wins over the body
     if (
       parent &&
       req.params[parent.param] &&
