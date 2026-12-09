@@ -13,7 +13,7 @@ const ACCESS_TTL = process.env.JWT_EXPIRES_IN || "15m";
 const router = express.Router();
 
 const signAccess = (user) =>
-  jwt.sign({ role: user.role_id }, process.env.JWT_SECRET, {
+  jwt.sign({ role: user.role_id, name: user.name }, process.env.JWT_SECRET, {
     subject: String(user.id_User),
     jwtid: crypto.randomUUID(),
     expiresIn: ACCESS_TTL,

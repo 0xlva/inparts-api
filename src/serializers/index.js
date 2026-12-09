@@ -102,6 +102,7 @@ const serializePart = (p, req) => ({
   OE_code: p.OE_code,
   description: p.description,
   part_status: p.part_status,
+  fk_User: p.fk_User,
   _links: {
     self: { href: urls.part(req, p.id_Part) },
     collection: { href: urls.parts(req) },
