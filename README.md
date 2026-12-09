@@ -1,4 +1,4 @@
-# SecondPart API
+# InParts API
 
 A RESTful API for a used car parts catalog, built with Node.js, Express and Sequelize (MySQL).
 
